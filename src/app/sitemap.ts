@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getPublishedResources } from "@/lib/resources/resources";
 import { getSiteUrl } from "@/lib/siteUrl";
 
 const PATHS = [
@@ -7,16 +8,22 @@ const PATHS = [
   "/creations",
   "/blog",
   "/case-studies",
+  "/resources",
   "/discovery",
   "/websites",
   "/accomplishments",
   "/contact",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
+  const resources = await getPublishedResources();
+  const paths = [
+    ...PATHS,
+    ...resources.map((resource) => `/resources/${resource.slug}`),
+  ];
 
-  return PATHS.map((path) => ({
+  return paths.map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date(),
     changeFrequency: "weekly",

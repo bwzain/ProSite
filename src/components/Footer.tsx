@@ -73,6 +73,7 @@ export function Footer() {
             <Link href="/" onClick={scrollToTop} className="hover:text-sky-600 transition-colors">Overview</Link>
             <Link href="/about" className="hover:text-sky-600 transition-colors">About</Link>
             <Link href="/creations" className="hover:text-sky-600 transition-colors">Creations</Link>
+            <Link href="/resources" className="hover:text-sky-600 transition-colors">Resources</Link>
             <Link href="/websites" className="hover:text-sky-600 transition-colors">Connections</Link>
             <Link href="/accomplishments" className="hover:text-sky-600 transition-colors">Accomplishments</Link>
             <Link href="/contact" className="hover:text-sky-600 transition-colors">Contact</Link>

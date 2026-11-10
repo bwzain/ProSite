@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Sun, Moon, Headphones, BookOpen, Compass, Briefcase, Trophy, Globe, Mail, ChevronRight, Sparkles, ExternalLink, Bot } from "lucide-react";
+import { Menu, X, Sun, Moon, Headphones, BookOpen, Compass, Briefcase, Trophy, Globe, Mail, ChevronRight, Sparkles, ExternalLink, Bot, Download } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { PROFILE_DATA } from "@/data/profile";
 
@@ -31,6 +31,12 @@ export function Navbar() {
     { name: "Connections", href: "/websites", icon: Globe, desc: "Digital ecosystem & live portals" },
     { name: "Accomplishments", href: "/accomplishments", icon: Trophy, desc: "Toastmasters DTM & Certifications" },
     { name: "Contact", href: "/contact", icon: Mail, desc: "Direct inquiries & collaboration" },
+  ];
+
+  const directoryItems = [
+    ...navItems.slice(0, 5),
+    { name: "Resources", href: "/resources", icon: Download, desc: "Downloadable guides and documents" },
+    ...navItems.slice(5),
   ];
 
   const isNavActive = (href: string) =>
@@ -155,7 +161,7 @@ export function Navbar() {
 
               {/* Grid of Interactive Pages */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {navItems.map((item) => {
+                {directoryItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = isNavActive(item.href);
                   return (
