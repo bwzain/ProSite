@@ -424,6 +424,19 @@ export function CreativeHub() {
                         </a>
                       )}
 
+                      {b.audibleUrl && (
+                        <a
+                          href={b.audibleUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${b.themeColor.border} ${b.themeColor.textLight ?? b.themeColor.text} font-bold text-sm shadow-md hover:border-slate-400 transition-all`}
+                        >
+                          <Headphones className="w-4 h-4" />
+                          <span>Buy Audible</span>
+                          <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                        </a>
+                      )}
+
                       <button
                         onClick={() =>
                           setExpandedBookIds((prev) => ({ ...prev, [b.id]: !prev[b.id] }))

@@ -309,7 +309,8 @@ Link: ${site}/case-studies/${detail.slug}${
       .map((b, i) => {
         const label = i === 0 ? "My Latest Book (newest release)" : `Book ${i + 1}`;
         const paperback = b.paperbackUrl ? `\n  - Paperback URL: ${b.paperbackUrl}` : "";
-        return `- ${label}: "${b.title}: ${b.subtitle}"\n  - Kindle/Amazon URL: ${b.amazonUrl}${paperback}\n  - Overview: ${b.description}`;
+        const audible = b.audibleUrl ? `\n  - Audible (audiobook) URL: ${b.audibleUrl}` : "";
+        return `- ${label}: "${b.title}: ${b.subtitle}"\n  - Kindle/Amazon URL: ${b.amazonUrl}${paperback}${audible}\n  - Overview: ${b.description}`;
       })
       .join("\n");
 

@@ -39,6 +39,7 @@ export interface BookItem {
   coverImage: string;
   amazonUrl: string;
   paperbackUrl?: string;
+  audibleUrl?: string;
   description: string;
   themeColor: {
     border: string;
@@ -169,6 +170,7 @@ export const PROFILE_DATA = {
       coverImage: "/images/overlooked-to-hired.png",
       amazonUrl: "https://www.amazon.com/dp/B0HL74XDKQ",
       paperbackUrl: "https://www.amazon.com/dp/B0HPHLZBDX",
+      audibleUrl: "https://tinyurl.com/msxfwjrc",
       description: "You have experience. You have skills. Yet after hours spent tailoring applications, the response is often silence.",
       themeColor: {
         border: "border-indigo-200 dark:border-indigo-900/50",
