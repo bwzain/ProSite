@@ -81,8 +81,9 @@ export interface YouTubeVideo {
   videoId: string;
   title: string;
   description: string;
-  duration: string;
-  genre: string;
+  duration?: string;
+  genre?: string;
+  published?: string;
   url: string;
   thumbnail: string;
 }
@@ -280,6 +281,7 @@ export const PROFILE_DATA = {
     }
   ] as BeatTrack[],
 
+  // Playlist metadata and `videos` are fallback only if the live playlist fetch fails.
   youtubePlaylist: {
     title: "Billy Zain's Music Videos & Soundscapes",
     channelName: "Billy Zain / Zainy Beats",
