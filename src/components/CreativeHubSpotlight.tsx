@@ -7,8 +7,37 @@ import { Headphones, BookOpen, Compass, ArrowRight, Play, Sparkles, Rss, Music }
 import { PROFILE_DATA, RssStory } from "@/data/profile";
 import { toHttpsUrl } from "@/lib/safeUrl";
 
+const fallbackVideo = PROFILE_DATA.youtubePlaylist.videos[0];
+
+// next/image only allows i.ytimg.com; the playlist feed often returns i1–i4.ytimg.com.
+function toAllowedYoutubeThumbnail(raw: unknown, videoId?: unknown): string {
+  const httpsUrl = toHttpsUrl(raw);
+  if (httpsUrl) {
+    try {
+      const url = new URL(httpsUrl);
+      if (url.hostname === "ytimg.com" || url.hostname.endsWith(".ytimg.com")) {
+        url.hostname = "i.ytimg.com";
+        return url.toString();
+      }
+      if (url.hostname === "img.youtube.com") {
+        return httpsUrl;
+      }
+    } catch {
+      // Fall through to the video-id thumbnail.
+    }
+  }
+  if (typeof videoId === "string" && /^[\w-]{11}$/.test(videoId)) {
+    return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  }
+  return fallbackVideo.thumbnail;
+}
+
 export function CreativeHubSpotlight() {
   const [topRssStory, setTopRssStory] = useState<RssStory | null>(null);
+  const [topVideo, setTopVideo] = useState({
+    title: fallbackVideo.title,
+    thumbnail: fallbackVideo.thumbnail,
+  });
 
   useEffect(() => {
     // Fetch latest RSS story for Travel Spotlight tile
@@ -23,10 +52,28 @@ export function CreativeHubSpotlight() {
         // Silently fallback to default data
       }
     }
+
+    // Fetch latest playlist video for the music spotlight tile
+    async function loadLatestVideo() {
+      try {
+        const res = await fetch("/api/youtube-playlist");
+        const data = await res.json();
+        const latest = data.success && Array.isArray(data.videos) ? data.videos[0] : null;
+        if (latest?.title) {
+          setTopVideo({
+            title: latest.title,
+            thumbnail: toAllowedYoutubeThumbnail(latest.thumbnail, latest.videoId),
+          });
+        }
+      } catch {
+        // Keep PROFILE_DATA.youtubePlaylist.videos[0]
+      }
+    }
+
     loadLatestStory();
+    loadLatestVideo();
   }, []);
 
-  const topVideo = PROFILE_DATA.youtubePlaylist.videos[0];
   const books = PROFILE_DATA.books;
   const defaultTravelImage = PROFILE_DATA.websites[0].image;
 
