@@ -133,7 +133,7 @@ export async function checkChatRateLimit(ip: string): Promise<
   return { allowed: true };
 }
 
-export async function checkPublicGetRateLimit(ip: string, route: "blogs" | "rss"): Promise<
+export async function checkPublicGetRateLimit(ip: string, route: "blogs" | "rss" | "youtube"): Promise<
   { allowed: true } | { allowed: false; retryAfterSec: number }
 > {
   const result = await consume(`get:${route}:${ip}`, PUBLIC_GET_MINUTE_LIMIT, MINUTE_MS);
