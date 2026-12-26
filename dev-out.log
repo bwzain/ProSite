@@ -1,0 +1,30 @@
+
+> prosite@0.1.0 dev
+> next dev
+
+   ▲ Next.js 15.5.23
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.12.143:3000
+   - Environments: .env.local, .env
+
+ ✓ Starting...
+ ✓ Ready in 6s
+ ○ Compiling /creations ...
+ ✓ Compiled /creations in 10s (1467 modules)
+ ✓ Compiled in 2.3s (652 modules)
+ GET /creations?tab=book 200 in 11968ms
+ GET /creations?tab=book 200 in 706ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.3s (1511 modules)
+ ✓ Compiled in 1788ms (656 modules)
+ GET /creations?tab=book 200 in 745ms
+ GET / 200 in 4575ms
+ GET /creations?tab=book 200 in 146ms
+ ○ Compiling /api/rss ...
+ ✓ Compiled /api/rss in 1545ms (1522 modules)
+ GET /icon?40a021bf3945a8c3 200 in 2335ms
+ GET /creations?tab=book 200 in 1229ms
+ GET / 200 in 1247ms
+ GET /api/rss 200 in 2922ms
+ GET /creations?tab=book 200 in 102ms
+[?25h

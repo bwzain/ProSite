@@ -1,0 +1,13 @@
+Google Tag for wzain.com
+paste after the <head> element
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TNJE5WLQW0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-TNJE5WLQW0');
+</script>
+
