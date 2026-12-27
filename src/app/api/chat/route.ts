@@ -60,6 +60,67 @@ async function fetchRssFeedForChat() {
   }
 }
 
+const YOUTUBE_PLAYLIST_FEED_URL =
+  "https://www.youtube.com/feeds/videos.xml?playlist_id=PLPxVaKAOkZW6Xx_45jXFQSN1qa8BqPxHn";
+const YOUTUBE_CHAT_VIDEO_LIMIT = 4;
+
+function decodeXmlText(value: string): string {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .trim();
+}
+
+function formatHardcodedMusicList(): string {
+  return PROFILE_DATA.youtubePlaylist.videos
+    .slice(0, YOUTUBE_CHAT_VIDEO_LIMIT)
+    .map((v) => `- "${v.title}": https://www.youtube.com/watch?v=${v.videoId}`)
+    .join("\n");
+}
+
+async function fetchYoutubePlaylistForChat(): Promise<{ title: string; url: string; published: string }[]> {
+  try {
+    const res = await fetch(YOUTUBE_PLAYLIST_FEED_URL, {
+      headers: { "User-Agent": "Mozilla/5.0" },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const xmlText = await res.text();
+    const entriesRaw = xmlText.split("<entry>").slice(1);
+    const videos = entriesRaw
+      .map((entry) => {
+        const titleMatch = entry.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i);
+        const videoIdMatch = entry.match(/<yt:videoId>([\s\S]*?)<\/yt:videoId>/i);
+        const publishedMatch = entry.match(/<published>([\s\S]*?)<\/published>/i);
+        const title = titleMatch ? decodeXmlText(titleMatch[1]) : "";
+        const videoId = videoIdMatch ? videoIdMatch[1].trim() : "";
+        const published = publishedMatch ? publishedMatch[1].trim() : "";
+        const url = /^[\w-]{11}$/.test(videoId)
+          ? `https://www.youtube.com/watch?v=${videoId}`
+          : "";
+        return { title, url, published };
+      })
+      .filter((video) => video.title && video.url);
+
+    videos.sort((a, b) => {
+      const aTime = Date.parse(a.published);
+      const bTime = Date.parse(b.published);
+      const aValid = Number.isNaN(aTime) ? 0 : aTime;
+      const bValid = Number.isNaN(bTime) ? 0 : bTime;
+      return bValid - aValid;
+    });
+
+    return videos.slice(0, YOUTUBE_CHAT_VIDEO_LIMIT);
+  } catch (err) {
+    console.warn("Chat YouTube playlist fetch failed:", err);
+    return [];
+  }
+}
+
 function extractLatestUserMessage(body: {
   message?: unknown;
   messages?: unknown;
@@ -227,15 +288,31 @@ export async function POST(req: Request) {
     }
 
     if (shouldFetchMusic) {
-      const musicList = PROFILE_DATA.youtubePlaylist.videos
-        .map((v) => `- "${v.title}": https://www.youtube.com/watch?v=${v.videoId}`)
-        .join("\n");
+      let musicList = "";
+      let musicListHeading = "Featured YouTube Videos";
+      try {
+        const liveVideos = await fetchYoutubePlaylistForChat();
+        if (liveVideos.length > 0) {
+          musicList = liveVideos
+            .map((v) => {
+              const href = toHttpsUrl(v.url, "");
+              return href ? `- "${v.title}": ${href}` : `- "${v.title}"`;
+            })
+            .join("\n");
+          musicListHeading = "Latest YouTube Playlist Videos";
+        }
+      } catch (e) {
+        console.warn("Failed to fetch live YouTube playlist for chat context", e);
+      }
+      if (!musicList) {
+        musicList = formatHardcodedMusicList();
+      }
       selectiveContext += `\n\n### ZAINY BEATS / BILLY ZAIN MUSIC & VIDEO LINKS ATTACHED ON-DEMAND:
 - Billy Zain's Latest Music Videos (YouTube VEVO): https://www.youtube.com/@BillyZainVEVO-sz7zh/videos (Use this exact link when asked about my latest music videos!)
 - Billy Zain's Spotify Artist Page (Latest & Most Popular Tracks): https://open.spotify.com/artist/4Ee9brJj365XxmzTtgz3cA (Use this exact link when asked about my latest or most popular tracks on Spotify!)
 - YouTube Playlist: ${PROFILE_DATA.youtubePlaylist.url}
 - Spotify Curated Playlist: https://open.spotify.com/playlist/4qES1KLqZgz8VTkIRdZc26
-- Featured YouTube Videos:
+- ${musicListHeading}:
 ${musicList}`;
     }
 
@@ -350,7 +427,7 @@ ${booksKnowledge}
 - Style & Sound: Electronic beats, synthwave, ambient soundscapes, lofi, and atmospheric compositions created with Ableton Live and digital synthesizers.
 - My Latest Music Videos (YouTube VEVO): https://www.youtube.com/@BillyZainVEVO-sz7zh/videos (Provide this link when asked about my latest music videos!)
 - My Spotify Artist Profile (Latest & Most Popular Tracks): https://open.spotify.com/artist/4Ee9brJj365XxmzTtgz3cA (Provide this link when asked about my latest or most popular tracks on Spotify!)
-- YouTube Playlist: ${PROFILE_DATA.youtubePlaylist.url} (Features my original music videos like "Electric Dreams", "Roadtrip up the space elevator", "Sunrise over Algiers", "Baila Conmigo", "Fantôme de ma chambre").
+- YouTube Playlist: ${PROFILE_DATA.youtubePlaylist.url} (Original music videos. When live playlist titles and links are attached below, treat those as my current featured set.)
 - Curated Spotify Playlist: https://open.spotify.com/playlist/4qES1KLqZgz8VTkIRdZc26
 
 5. MY TRAVEL PLATFORM & STORYTELLING:
@@ -411,7 +488,7 @@ ${selectiveContext}
               contents: geminiContents,
               generationConfig: {
                 temperature: 0.7,
-                maxOutputTokens: 1000,
+                maxOutputTokens: 2048,
               },
             }),
           }
