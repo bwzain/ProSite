@@ -62,7 +62,7 @@ async function fetchRssFeedForChat() {
 
 const YOUTUBE_PLAYLIST_FEED_URL =
   "https://www.youtube.com/feeds/videos.xml?playlist_id=PLPxVaKAOkZW6Xx_45jXFQSN1qa8BqPxHn";
-const YOUTUBE_CHAT_VIDEO_LIMIT = 8;
+const YOUTUBE_CHAT_VIDEO_LIMIT = 4;
 
 function decodeXmlText(value: string): string {
   return value
@@ -77,6 +77,7 @@ function decodeXmlText(value: string): string {
 
 function formatHardcodedMusicList(): string {
   return PROFILE_DATA.youtubePlaylist.videos
+    .slice(0, YOUTUBE_CHAT_VIDEO_LIMIT)
     .map((v) => `- "${v.title}": https://www.youtube.com/watch?v=${v.videoId}`)
     .join("\n");
 }
@@ -487,7 +488,7 @@ ${selectiveContext}
               contents: geminiContents,
               generationConfig: {
                 temperature: 0.7,
-                maxOutputTokens: 1000,
+                maxOutputTokens: 2048,
               },
             }),
           }
