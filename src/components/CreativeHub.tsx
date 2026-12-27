@@ -4,8 +4,26 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { Headphones, BookOpen, ExternalLink, Compass, Sparkles, ChevronRight, Music, CheckCircle2, Youtube, Play, ChevronDown, Rss } from "lucide-react";
-import { PROFILE_DATA, RssStory } from "@/data/profile";
+import { PROFILE_DATA, RssStory, YouTubeVideo } from "@/data/profile";
 import { toHttpsUrl } from "@/lib/safeUrl";
+
+function formatPublishedDate(published?: string): string | null {
+  if (!published) return null;
+  const date = new Date(published);
+  if (Number.isNaN(date.getTime())) return published;
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function toAllowedThumbnail(video: YouTubeVideo): string {
+  if (video.videoId) {
+    return `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
+  }
+  return toHttpsUrl(video.thumbnail);
+}
 
 export function CreativeHub() {
   const searchParams = useSearchParams();
@@ -47,6 +65,31 @@ export function CreativeHub() {
   const [rssError, setRssError] = useState<string | null>(null);
 
   const playlist = PROFILE_DATA.youtubePlaylist;
+  const [liveVideos, setLiveVideos] = useState<YouTubeVideo[] | null>(null);
+  const [loadingYoutube, setLoadingYoutube] = useState(true);
+  const displayVideos = liveVideos ?? playlist.videos;
+
+  const fetchYoutubePlaylist = async () => {
+    setLoadingYoutube(true);
+    try {
+      const res = await fetch("/api/youtube-playlist");
+      const data = await res.json();
+      if (data.success && Array.isArray(data.videos) && data.videos.length > 0) {
+        const videos = (data.videos as YouTubeVideo[]).slice(0, 8).map((video) => ({
+          ...video,
+          url: toHttpsUrl(video.url, `https://www.youtube.com/watch?v=${video.videoId}`),
+          thumbnail: toAllowedThumbnail(video),
+        }));
+        setLiveVideos(videos);
+      } else {
+        setLiveVideos(null);
+      }
+    } catch {
+      setLiveVideos(null);
+    } finally {
+      setLoadingYoutube(false);
+    }
+  };
 
   const fetchTravelRss = async () => {
     setLoadingRss(true);
@@ -87,6 +130,9 @@ export function CreativeHub() {
   useEffect(() => {
     if (activeTab === "travel") {
       fetchTravelRss();
+    }
+    if (activeTab === "beats") {
+      fetchYoutubePlaylist();
     }
   }, [activeTab]);
 
@@ -184,9 +230,28 @@ export function CreativeHub() {
                 </a>
               </div>
 
-              {/* 4 Video Tiles Grid */}
+              {/* Video Tiles Grid */}
+              {loadingYoutube ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {Array.from({ length: 8 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-md animate-pulse"
+                    >
+                      <div className="h-44 w-full bg-slate-200 dark:bg-slate-800" />
+                      <div className="p-4 space-y-3">
+                        <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-3/4" />
+                        <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-full" />
+                        <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-2/3" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {playlist.videos.map((video) => (
+                {displayVideos.map((video) => {
+                  const durationBadge = video.duration ?? formatPublishedDate(video.published);
+                  return (
                   <div
                     key={video.id}
                     className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
@@ -212,15 +277,19 @@ export function CreativeHub() {
                         </div>
                       </div>
 
-                      {/* Duration Badge */}
+                      {/* Duration Badge — live videos omit duration, so show published date */}
+                      {durationBadge && (
                       <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-slate-950/90 text-white text-[10px] font-mono font-bold z-10">
-                        {video.duration}
+                        {durationBadge}
                       </span>
+                      )}
 
                       {/* Video Tag */}
+                      {video.genre && (
                       <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-blue-950/90 text-blue-200 border border-blue-500/40 text-[10px] font-mono font-bold z-10">
                         {video.genre}
                       </span>
+                      )}
                     </a>
 
                     {/* Content */}
@@ -257,8 +326,10 @@ export function CreativeHub() {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
+              )}
             </div>
 
             {/* Spotify Embedded Playlist Section */}
